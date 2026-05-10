@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Events;
+
+use App\Models\User;
+use Illuminate\Broadcasting\Channel;
+use Illuminate\Queue\SerializesModels;
+use Illuminate\Broadcasting\PrivateChannel;
+use Illuminate\Broadcasting\PresenceChannel;
+use Illuminate\Foundation\Events\Dispatchable;
+use Illuminate\Broadcasting\InteractsWithSockets;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+
+
+
+class OrderCreated implements ShouldBroadcast
+{
+    use Dispatchable, InteractsWithSockets, SerializesModels;
+
+    public $order;
+    public $user_id; // ID المستخدم اللي عايز تبعتله الإشعار
+
+    public function __construct($order, $user_id)
+    {
+        $this->order = $order;
+        $this->user_id = $user_id;
+    }
+
+    // بدل PrivateChannel هنعمل Channel
+    public function broadcastOn()
+    {
+        // أي مستخدم عنده الـ user_id ده يشترك
+        return new Channel('Order.' . $this->user_id);
+    }
+
+    public function broadcastAs()
+    {
+        return 'order.created';
+    }
+}
